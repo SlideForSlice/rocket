@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.rocket.agent" android:versionCode="1" android:versionName="0.1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <application android:label="Rocket Agent" android:allowBackup="false" android:hasCode="true">
+        <service android:name="dev.rocket.agent.Notifications" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+    <instrumentation android:name="dev.rocket.agent.AgentInstrumentation" android:targetPackage="dev.rocket.agent" android:label="Rocket Agent" />
+</manifest>

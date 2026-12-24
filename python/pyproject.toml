@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rocket-mobile"
+dynamic = ["version", "readme"]
+description = "Automation of mobile apps: tests that wait for themselves"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
+keywords = ["android", "mobile", "testing", "ui", "pytest"]
+requires-python = ">=3.11"
+dependencies = ["pytest>=8"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Repository = "https://github.com/SlideForSlice/rocket"
+Documentation = "https://github.com/SlideForSlice/rocket/blob/main/docs/python.md"
+Changes = "https://github.com/SlideForSlice/rocket/blob/main/CHANGELOG.md"
+
+[project.entry-points.pytest11]
+rocket = "rocket.pytest_plugin"
+
+[tool.setuptools]
+packages = ["rocket"]
+
+[tool.setuptools.package-data]
+rocket = ["inspector.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110

@@ -1,0 +1,77 @@
+{"by": "core", "python": null, "request": {"command": "prepare", "agent_apk": "agent.apk", "serial": "PHONE"}}
+{"by": "core", "python": null, "request": {"command": "install", "apk": "shop.apk"}}
+{"by": "core", "python": null, "request": {"command": "start", "app": "com.shop"}}
+{"by": "core", "python": "app.clear_data()", "request": {"command": "clear_data", "app": "com.shop"}}
+{"by": "core", "python": "app.open()", "request": {"command": "open", "app": "com.shop"}}
+{"by": "core", "python": "app.open_link(\"shop://cart/5?from=mail\")", "request": {"command": "open_link", "app": "com.shop", "link": "shop://cart/5?from=mail"}}
+{"by": "core", "python": "app.close()", "request": {"command": "stop", "app": "com.shop"}}
+{"by": "core", "python": null, "request": {"command": "save_state", "app": "com.shop", "name": "s1"}}
+{"by": "core", "python": null, "request": {"command": "load_state", "app": "com.shop", "name": "s1"}}
+{"by": "core", "python": "app.allow(\"CAMERA\")", "request": {"command": "permission", "app": "com.shop", "permission": "android.permission.CAMERA", "allow": true}}
+{"by": "core", "python": "app.deny(\"CAMERA\")", "request": {"command": "permission", "app": "com.shop", "permission": "android.permission.CAMERA", "allow": false}}
+{"by": "core", "python": "app.set_location(55.7558, 37.6173)", "request": {"command": "set_location", "latitude": 55.7558, "longitude": 37.6173}}
+{"by": "core", "python": "app.rotate(\"landscape\")", "request": {"command": "rotate", "orientation": "landscape"}}
+{"by": "core", "python": "app.rotate(\"portrait\")", "request": {"command": "rotate", "orientation": "portrait"}}
+{"by": "core", "python": "app.add_photo(\"/car.jpg\")", "request": {"command": "add_photo", "photo": "/car.jpg"}}
+{"by": "core", "python": "app.logs(\"Shop\")", "request": {"command": "logs", "tag": "Shop"}}
+{"by": "core", "python": "app.set_offline(True)", "request": {"command": "set_offline", "offline": true}}
+{"by": "core", "python": "app.set_theme(\"dark\")", "request": {"command": "set_theme", "theme": "dark"}}
+{"by": "core", "python": "app.set_theme(\"light\")", "request": {"command": "set_theme", "theme": "light"}}
+{"by": "core", "python": "app.set_language(\"pt-BR\")", "request": {"command": "set_language", "app": "com.shop", "language": "pt-BR"}}
+{"by": "core", "python": "app.start_video()", "request": {"command": "start_video"}}
+{"by": "core", "python": "app.stop_video(\"/shop.mp4\")", "request": {"command": "stop_video", "video": "/shop.mp4"}}
+{"by": "agent", "python": "app.notifications()", "request": {"command": "notifications", "app": "com.shop"}}
+{"by": "agent", "python": "app.should_have_notification(\"Ready\")", "request": {"command": "check_notification", "app": "com.shop", "text": "Ready", "timeout_ms": 5000}}
+{"by": "agent", "python": "app.open_notification(\"Ready\")", "request": {"command": "open_notification", "app": "com.shop", "text": "Ready", "timeout_ms": 5000}}
+{"by": "agent", "python": "app.button(\"Log in\").bounding_box()", "request": {"command": "find", "target": {"role": "button", "name": "Log in"}, "timeout_ms": 5000}}
+{"by": "agent", "python": "app.item().count()", "request": {"command": "find_all", "target": {"role": "item"}}}
+{"by": "agent", "python": "app.item().filter(has=app.text(\"100\")).nth(-2).button(\"heart\", exact=False).count()", "request": {"command": "find_all", "target": {"role": "button", "name": "heart", "exact": false, "inside": {"role": "item", "has": [{"role": "text", "name": "100"}], "index": -2}}}}
+{"by": "agent", "python": "app.item().all_inner_texts()", "request": {"command": "read_all", "target": {"role": "item"}, "timeout_ms": 5000}}
+{"by": "agent", "python": "app.text(\"Done\").appears(timeout=3)", "request": {"command": "appears", "target": {"role": "text", "name": "Done"}, "timeout_ms": 3000}}
+{"by": "agent", "python": "app.switch(near=app.text(\"Hatch\")).check()", "request": {"command": "set_checked", "target": {"role": "switch", "near": {"role": "text", "name": "Hatch"}}, "timeout_ms": 5000, "checked": true}}
+{"by": "agent", "python": "app.button(\"Yes\").or_(app.text(\"Done\")).first.should_be_visible()", "request": {"command": "check", "target": {"role": "either", "any": [{"role": "button", "name": "Yes"}, {"role": "text", "name": "Done"}], "index": 0}, "timeout_ms": 5000, "state": "visible"}}
+{"by": "agent", "python": null, "request": {"command": "inspect", "x": 10, "y": 20}}
+{"by": "agent", "python": null, "request": {"command": "touches", "watch": true}}
+{"by": "agent", "python": "app.button(\"Log in\").tap()", "request": {"command": "tap", "target": {"role": "button", "name": "Log in"}, "timeout_ms": 5000}}
+{"by": "agent", "python": "app.button(\"Log in\").double_tap()", "request": {"command": "tap", "target": {"role": "button", "name": "Log in"}, "timeout_ms": 5000, "times": 2}}
+{"by": "agent", "python": "app.button(\"Log in\").long_press(2)", "request": {"command": "tap", "target": {"role": "button", "name": "Log in"}, "timeout_ms": 5000, "hold_ms": 2000}}
+{"by": "agent", "python": "app.field(\"Email\").fill(\"anna\")", "request": {"command": "fill", "target": {"role": "field", "name": "Email"}, "timeout_ms": 5000, "text": "anna"}}
+{"by": "agent", "python": "app.field(\"Email\").type(\"anna\")", "request": {"command": "type", "target": {"role": "field", "name": "Email"}, "timeout_ms": 5000, "text": "anna"}}
+{"by": "agent", "python": "app.switch(\"Newsletter\").check()", "request": {"command": "set_checked", "target": {"role": "switch", "name": "Newsletter"}, "timeout_ms": 5000, "checked": true}}
+{"by": "agent", "python": "app.checkbox(\"I agree\").check()", "request": {"command": "set_checked", "target": {"role": "checkbox", "name": "I agree"}, "timeout_ms": 5000, "checked": true}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_visible()", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "visible"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_hidden()", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "hidden"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_enabled()", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "enabled"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_disabled()", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "disabled"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_invalid(False)", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "valid"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_invalid()", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "invalid"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_checked()", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "checked"}}
+{"by": "agent", "python": "app.test_id(\"notify\").should_be_checked(False)", "request": {"command": "check", "target": {"role": "test_id", "name": "notify"}, "timeout_ms": 5000, "state": "unchecked"}}
+{"by": "agent", "python": "app.sheet(\"Terms\").should_have_text(\"Yes\")", "request": {"command": "check", "target": {"role": "sheet", "name": "Terms"}, "timeout_ms": 5000, "state": "text", "text": "Yes"}}
+{"by": "agent", "python": "app.icon(\"Price\").should_contain_text(\"USD\")", "request": {"command": "check", "target": {"role": "icon", "name": "Price"}, "timeout_ms": 5000, "state": "contains_text", "text": "USD"}}
+{"by": "agent", "python": "app.field(\"Email\").should_have_value(\"anna\")", "request": {"command": "check", "target": {"role": "field", "name": "Email"}, "timeout_ms": 5000, "state": "value", "text": "anna"}}
+{"by": "agent", "python": "app.item().should_have_count(3)", "request": {"command": "check", "target": {"role": "item"}, "timeout_ms": 5000, "state": "count", "count": 3}}
+{"by": "agent", "python": "app.swipe(\"left\", seconds=0.3)", "request": {"command": "swipe", "direction": "left", "distance": 0.6, "duration_ms": 300}}
+{"by": "agent", "python": "app.text(\"Photo\").swipe(\"right\")", "request": {"command": "swipe", "target": {"role": "text", "name": "Photo"}, "timeout_ms": 5000, "direction": "right", "distance": 0.6, "duration_ms": 200}}
+{"by": "agent", "python": "app.pinch(2)", "request": {"command": "pinch", "scale": 2, "duration_ms": 400}}
+{"by": "agent", "python": "app.icon(\"Map\").pinch(0.5)", "request": {"command": "pinch", "target": {"role": "icon", "name": "Map"}, "timeout_ms": 5000, "scale": 0.5, "duration_ms": 400}}
+{"by": "agent", "python": "app.scroll(\"down\")", "request": {"command": "scroll", "direction": "down", "distance": 0.5, "timeout_ms": 5000}}
+{"by": "agent", "python": "app.text(\"Photo\").scroll(\"left\")", "request": {"command": "scroll", "target": {"role": "text", "name": "Photo"}, "timeout_ms": 5000, "direction": "left", "distance": 0.5}}
+{"by": "agent", "python": "app.scroll_to_end(\"up\")", "request": {"command": "scroll_to_end", "direction": "up", "timeout_ms": 30000}}
+{"by": "agent", "python": "app.text(\"Item 40\").scroll_to()", "request": {"command": "scroll_to", "target": {"role": "text", "name": "Item 40"}, "timeout_ms": 30000, "direction": "down"}}
+{"by": "agent", "python": "app.wait_still()", "request": {"command": "wait_still", "timeout_ms": 5000}}
+{"by": "agent", "python": "app.press(\"back\")", "request": {"command": "press", "key": "back"}}
+{"by": "agent", "python": "app.press(\"home\")", "request": {"command": "press", "key": "home"}}
+{"by": "agent", "python": "app.press(\"enter\")", "request": {"command": "press", "key": "enter"}}
+{"by": "agent", "python": "app.press(\"delete\")", "request": {"command": "press", "key": "delete"}}
+{"by": "agent", "python": "app.press(\"tab\")", "request": {"command": "press", "key": "tab"}}
+{"by": "agent", "python": "app.press(\"search\")", "request": {"command": "press", "key": "search"}}
+{"by": "agent", "python": "app.hide_keyboard()", "request": {"command": "hide_keyboard"}}
+{"by": "agent", "python": "app.current_app()", "request": {"command": "current_app"}}
+{"by": "agent", "python": "app.get_clipboard()", "request": {"command": "get_clipboard"}}
+{"by": "agent", "python": "app.set_clipboard(\"code\")", "request": {"command": "set_clipboard", "text": "code"}}
+{"by": "agent", "python": "app.screen()", "request": {"command": "snapshot"}}
+{"by": "agent", "python": "app.screenshot()", "request": {"command": "capture"}}
+{"by": "agent", "python": "app.button(\"Log in\").screenshot()", "request": {"command": "capture", "target": {"role": "button", "name": "Log in"}, "timeout_ms": 5000}}
+{"by": "agent", "python": null, "request": {"command": "capture", "preview": true}}
+{"by": "core", "python": null, "request": {"command": "screenshot"}}

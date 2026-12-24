@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<link rel="icon" href="data:,">
+<title>Rocket</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#dfe3e8, #33383f); --soft: light-dark(#f4f6f8, #1d2126);
+  --bad: light-dark(#c62828, #ff8a80); --pick: light-dark(#dbe9ff, #26405f); --main: light-dark(#1557c0, #8ab4f8) }
+* { box-sizing: border-box }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: auto minmax(300px, 1fr); font: 14px/1.45 system-ui, sans-serif;
+  background: light-dark(#fff, #14171a); color: light-dark(#1b1f24, #e6e8ea) }
+#phone { position: relative; height: calc(100vh - 24px); aspect-ratio: 9 / 20; margin: 12px; cursor: crosshair; user-select: none }
+#phone img { display: block; width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 10px }
+#phone i { position: absolute; border: 2px solid #ff1744; background: #ff174422; border-radius: 4px; pointer-events: none }
+#phone.busy { opacity: .6; cursor: progress }
+#side { padding: 12px 14px 12px 4px; overflow: auto; display: grid; gap: 16px; align-content: start }
+h2 { margin: 0 0 6px; font-size: 13px; opacity: .75; font-weight: 600 }
+.row { display: flex; flex-wrap: wrap; gap: 6px }
+button { font: inherit; padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: inherit; cursor: pointer }
+button[aria-pressed=true] { background: var(--pick); border-color: var(--main) }
+button:disabled { opacity: .45; cursor: default }
+#finish { background: var(--main); border-color: var(--main); color: light-dark(#fff, #10161f) }
+input[type=text] { font: inherit; flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px;
+  background: transparent; color: inherit }
+code, #try { font-family: ui-monospace, Menlo, monospace; font-size: 13px }
+ul, ol { margin: 0; padding: 0; list-style: none }
+li { display: flex; gap: 8px; align-items: start; padding: 5px 0; border-bottom: 1px solid var(--line) }
+li code { flex: 1; overflow-wrap: anywhere }
+li button { padding: 1px 8px }
+#error { color: var(--bad); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: inherit }
+#error:empty, [hidden] { display: none !important }
+small { opacity: .7 }
+@media (max-width: 720px) { body { display: block; height: auto } #phone { height: 65vh; margin: 12px auto } #side { padding: 12px } }
+</style>
+</head>
+<body>
+<div id="phone"><img alt="Phone screen" draggable="false"></div>
+<div id="side">
+  <div class="row"><button id="finish">{{finish}}</button><small id="state"></small></div>
+  <div>
+    <h2>What a click on the screen does</h2>
+    <div class="row" id="modes">
+      <button data-mode="">Show the locator</button>
+      <button data-mode="tap">Tap</button>
+      <button data-mode="fill">Enter text</button>
+      <button data-mode="should_be_visible">Check: visible</button>
+      <button data-mode="should_have_text">Check: text</button>
+      <button data-mode="should_have_value">Check: field value</button>
+    </div>
+  </div>
+  <form class="row" id="typing" hidden><input type="text" id="text" autocomplete="off"><button>Enter</button></form>
+  <pre id="error" role="alert"></pre>
+  <div><h2>Phone</h2>
+    <div class="row">
+      <button data-do='{"do":"press","key":"back"}'>Back</button>
+      <button data-do='{"do":"hide_keyboard"}'>Hide the keyboard</button>
+      <button data-do='{"do":"scroll","direction":"down"}'>Scroll down</button>
+      <button data-do='{"do":"scroll","direction":"up"}'>Scroll up</button>
+    </div>
+  </div>
+  <div><h2>Locators of the element, the best first</h2><ul id="found"><li><small>Click an element on the screen</small></li></ul></div>
+  <div><h2>Try a locator</h2>
+    <form class="row" id="trying"><input type="text" id="try" placeholder='app.button("Log in")' autocomplete="off" spellcheck="false"><button>Find</button></form>
+    <small id="count"></small>
+  </div>
+  <div><h2>Code</h2><ol id="lines"></ol><button id="copy" hidden>Copy all</button></div>
+</div>
+<script>
+const at = id => document.getElementById(id)
+const phone = at("phone"), picture = phone.querySelector("img")
+const SCALE = 2
+let mode = "", chosen = null, isOver = false, shown = ""
+
+async function send(request) {
+  phone.classList.add("busy")
+  at("error").textContent = ""
+  try {
+    const response = await fetch(location.href, {method: "POST", body: JSON.stringify(request)})
+    const answer = await response.json()
+    at("error").textContent = answer.error || ""
+    showLines(answer.lines)
+    return answer
+  } catch {
+    if (!isOver) at("error").textContent = "Rocket does not answer. Is the test still running?"
+    return {error: "closed"}
+  } finally {
+    phone.classList.remove("busy")
+  }
+}
+
+function item(text, ...buttons) {
+  const line = document.createElement("li"), code = document.createElement("code")
+  code.textContent = text
+  line.append(code, ...buttons.map(([name, title, action]) => {
+    const button = document.createElement("button")
+    button.textContent = name
+    button.title = title
+    button.onclick = action
+    return button
+  }))
+  return line
+}
+
+function showLines(lines) {
+  if (String(lines) === shown) return
+  shown = String(lines)
+  at("lines").replaceChildren(...lines.map((text, line) => item(text, ["×", "Remove the line", () => send({do: "remove", line, code: text})])))
+  at("copy").hidden = !lines.length
+  at("copy").onclick = () => navigator.clipboard.writeText(lines.join("\n"))
+}
+
+function outline(boxes) {
+  phone.querySelectorAll("i").forEach(mark => mark.remove())
+  const width = picture.naturalWidth * SCALE, height = picture.naturalHeight * SCALE
+  for (const [left, top, right, bottom] of boxes) {
+    const mark = document.createElement("i")
+    Object.assign(mark.style, {left: 100 * left / width + "%", top: 100 * top / height + "%",
+      width: 100 * (right - left) / width + "%", height: 100 * (bottom - top) / height + "%"})
+    phone.append(mark)
+  }
+}
+
+async function act(element, text = "", secret = false) {
+  outline([element.bounds])
+  let code = element.locators[0], action = mode
+  if (mode === "should_have_text") {
+    const other = element.locators.find(code => !code.includes(JSON.stringify(text)))
+    if (other) code = other
+    else action = "should_be_visible"
+  }
+  await send({do: "act", code, action, text, secret})
+}
+
+phone.onclick = async event => {
+  if (phone.classList.contains("busy") || !picture.naturalWidth) return
+  const box = picture.getBoundingClientRect()
+  const x = Math.round((event.clientX - box.left) / box.width * picture.naturalWidth * SCALE)
+  const y = Math.round((event.clientY - box.top) / box.height * picture.naturalHeight * SCALE)
+  at("typing").hidden = true
+  const {elements, error} = await send({do: "inspect", x, y})
+  if (error) return
+  const locators = [...new Set(elements.flatMap(element => element.locators))]
+  at("found").replaceChildren(...locators.map(code => item(code, ["Copy", "Copy the locator", () => navigator.clipboard.writeText(code)])))
+  if (!locators.length) {
+    at("found").replaceChildren(item("No element with a name here"))
+    return outline([])
+  }
+  const seen = elements[0], touched = elements.at(-1)
+  chosen = mode === "tap" || mode === "fill" ? touched : seen
+  outline([chosen.bounds])
+  at("try").value = chosen.locators[0]
+  if (mode === "fill") {
+    at("typing").hidden = false
+    at("text").value = ""
+    at("text").placeholder = chosen.locators[0]
+    at("text").type = chosen.password ? "password" : "text"
+    at("text").focus()
+  } else if (mode === "should_have_text") await act(chosen, chosen.text)
+  else if (mode === "should_have_value") {
+    if (chosen.password) at("error").textContent = "Rocket does not read passwords"
+    else await act(chosen, chosen.value ?? "")
+  } else if (mode) await act(chosen)
+}
+
+at("typing").onsubmit = async event => {
+  event.preventDefault()
+  at("typing").hidden = true
+  await act(chosen, at("text").value, chosen.password)
+  at("text").value = ""
+}
+
+at("trying").onsubmit = async event => {
+  event.preventDefault()
+  const {boxes} = await send({do: "find", code: at("try").value})
+  outline(boxes || [])
+  at("count").textContent = boxes ? `Found: ${boxes.length}` + (boxes.length > 1 ? ". A tap needs exactly one" : "") : ""
+}
+
+for (const button of at("modes").children) button.onclick = () => setMode(button.dataset.mode)
+function setMode(value) {
+  mode = value
+  at("typing").hidden = true
+  for (const button of at("modes").children) button.setAttribute("aria-pressed", button.dataset.mode === mode)
+}
+
+for (const button of document.querySelectorAll("[data-do]")) button.onclick = () => send(JSON.parse(button.dataset.do)).then(() => outline([]))
+
+at("finish").onclick = async () => {
+  isOver = true
+  const {error} = await send({do: "finish"})
+  if (error === "closed") { isOver = false; at("error").textContent = "Rocket does not answer"; return }
+  at("state").textContent = "Done, you can close the page"
+  for (const button of document.querySelectorAll("button:not(#copy)")) button.disabled = true
+}
+
+async function watch() {
+  while (!isOver) {
+    if (!document.hidden) {
+      try {
+        const response = await fetch(location.href + "screen")
+        if (!response.ok) throw Error(await response.text())
+        const next = URL.createObjectURL(await response.blob()), old = picture.src
+        picture.src = next
+        await picture.decode()
+        phone.style.aspectRatio = `${picture.naturalWidth} / ${picture.naturalHeight}`
+        URL.revokeObjectURL(old)
+        showLines(await (await fetch(location.href + "lines")).json())
+        if (!isOver) at("state").textContent = ""
+      } catch (error) {
+        if (!isOver) at("state").textContent = "No picture from the phone"
+      }
+    }
+    await new Promise(next => setTimeout(next, 400))
+  }
+}
+
+setMode("")
+watch()
+</script>
+</body>
+</html>
